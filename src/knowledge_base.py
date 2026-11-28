@@ -229,6 +229,15 @@ a9 = Rule(
     conclude=lambda f: {"conclusion": "Your goal is achievable by the deadline."},
 )
 
+t1 = Rule(
+    name="T1",
+    description="Tip about high optional spending",
+    premises=["high_optional_spending", "conclusion"],
+    conclude=lambda f: {
+        "tip": "Optional spending is over 20% of your income, so trimming it is the "
+               "quickest way to save faster."
+    },
+)
 
 # order matters: the engine checks rules top to bottom
 RULES = [
