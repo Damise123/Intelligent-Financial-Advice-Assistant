@@ -38,3 +38,14 @@ s3 = Rule(
     condition=lambda f: f["monthly_savings"] == 0 and f["remaining_target"] > 0,
     conclude=lambda f: {"break_even": True},
 )
+
+# saving at least what is needed each month
+s4 = Rule(
+    name="S4",
+    description="Monthly savings cover the amount needed",
+    premises=["monthly_savings", "needed_per_month", "remaining_target"],
+    condition=lambda f: f["remaining_target"] > 0
+    and f["monthly_savings"] > 0
+    and f["monthly_savings"] >= f["needed_per_month"],
+    conclude=lambda f: {"on_track": True},
+)
