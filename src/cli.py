@@ -91,6 +91,16 @@ def show_result(budget, facts, result):
     print("================================")
 
 
+# Reasoning: runs the knowledge base rules through forward chaining
+
+def run_reasoning(facts):
+    """Run the knowledge base through forward chaining and return the conclusion and fired rules."""
+    result = forward_chain(facts, RULES)
+    return {
+        "conclusion": result.facts["conclusion"],
+        "rules_fired": [describe_firing(firing) for firing in result.trace],
+    }
+
 def assess(budget):
     """Connect the modules: budget -> calculations -> reasoning -> display."""
     for warning in budget_warnings(budget):
