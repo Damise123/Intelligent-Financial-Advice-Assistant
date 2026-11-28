@@ -10,15 +10,23 @@ The testing approach combines automated Pytest checks with six fictional budget 
 
 | Metric | Definition | Observed result |
 |---|---|---|
-| Automated test pass rate | Passed / collected tests | 41 passes reported; 100% if 41 collected with no skips or failures |
+| Automated test pass rate | Passed / collected tests | 45 passes reported; 100% if 45 collected with no skips or failures |
 | Manual test pass rate | Successful scenarios / scenarios executed | 6/6 (100%) |
-| Manual rule coverage | Distinct rules observed / existing rules | 5/5 (100%) |
+| Manual rule coverage | Distinct rules observed / existing rules | 13/23 (56.23%) |
 | Multi-rule financial chain coverage | Existing explicit financial chains verified | 1/1 (R2 → R4) |
 | Manual recommendation agreement | Conclusions consistent with expected outcomes | 6/6 recorded; part of KB02 conclusion was truncated in screenshot |
 | Successful test executions | Automated passes + manual passes | 47 (includes overlapping scenarios) |
 | Defects identified and retested | Known defects reported and checked after correction | 1 CLI import defect |
 
-The earlier suite recorded 33 passes in 0.18 seconds after the import fix. The latest reported count is 41 passes, not the projected 42; confirm the collected tests and final execution time before submission. The 47 executions are not necessarily 47 unique scenarios.
+### Updated Rule and Reasoning Chain Coverage
+
+The updated knowledge base contains 23 rules. Manual testing verified 13 of these rules, achieving 56.52% manual rule coverage. Three multi-layer reasoning chains were successfully validated:
+
+- S4 → D5 → A8: Early goal achievement.
+- S5, S6 → D1 → A2 → T1: Optional spending reduction.
+- S2, S7 → D4 → A5 → T2: Structural financial deficit.
+
+All 45 automated tests passed in 0.31 seconds. Full combined automated and manual rule coverage has not yet been measured.
 
 ## 4. Knowledge representation and reasoning evaluation
 Financial calculations produce three initial facts: `remaining_target`, `monthly_savings` and `needed_per_month`. Knowledge is represented using Rule objects containing a name, description, required premises, a condition and a function that concludes new facts. The engine applies eligible rules in priority order, does not overwrite existing facts and records the facts used and added in each firing.
