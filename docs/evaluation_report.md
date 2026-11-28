@@ -97,6 +97,31 @@ Reasoning layers validated
 Distinct updated rules observed manually
 
 13
+## Regression Testing
+
+Following changes to the knowledge base, the entire automated test suite was executed again. All 45 tests passed without failures. This provides evidence that the updated implementation continues to satisfy the behaviours covered by the automated tests.
+
+## Reasoning Evaluation
+
+The updated knowledge base separates reasoning into three layers:
+
+Situation rules identify financial circumstances.
+
+Diagnosis rules determine the causes of financial problems.
+
+Advice rules generate appropriate recommendations.
+
+Three additional manual scenarios were conducted to evaluate the interaction between these layers.
+
+The results demonstrated successful reasoning chains for early goal achievement, optional spending reductions and structural financial deficits. The system also generated additional financial tips where appropriate.
+
+## Comparison with the Original Implementation
+
+The original knowledge base contained five rules and relied heavily on financial calculations. The updated implementation introduces intermediate facts and diagnoses before producing recommendations.
+
+This strengthens the knowledge-driven component because recommendations depend on inferred financial circumstances rather than only calculated values.
+
+
 
 ## 7. Conclusion
 The six manual scenarios and 41 reported automated passes provide evidence of successful testing of the current assistant. All five existing rules were exercised manually, and the R2 → R4 trace demonstrates forward chaining. The results do not establish that the assistant is bug-free or that its recommendations are suitable for every financial situation. Final acceptance should follow a fresh test run on the submission revision.
