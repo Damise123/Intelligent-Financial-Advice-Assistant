@@ -140,4 +140,13 @@ a1 = Rule(
     conclude=lambda f: {"conclusion": "You already have enough saved for this goal."},
 )
 
-
+a2 = Rule(
+    name="A2",
+    description="Advise cutting optional spending",
+    premises=["cutting_optional_fixes_it", "shortfall"],
+    conclude=lambda f: {
+        "conclusion": f"You are short by EUR {f['shortfall']:.2f} per month. "
+                      f"Cutting your optional spending by EUR {f['shortfall']:.2f} "
+                      f"a month would get you there on time."
+    },
+)
