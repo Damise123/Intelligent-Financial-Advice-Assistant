@@ -53,5 +53,3 @@ Future work should introduce rules that identify adjustable spending, determine 
 ## 7. Conclusion
 The six manual scenarios and 41 reported automated passes provide evidence of successful testing of the current assistant. All five existing rules were exercised manually, and the R2 → R4 trace demonstrates forward chaining. The results do not establish that the assistant is bug-free or that its recommendations are suitable for every financial situation. Final acceptance should follow a fresh test run on the submission revision.
 
-## AI acknowledgement
-ChatGPT assisted with drafting test scenarios, automated tests and evaluation documentation. The student performed the manual and automated runs and supplied the reported results. Review this report against the final repository before submission.
