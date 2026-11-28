@@ -29,5 +29,3 @@ The testing role owns test case design, expected outcomes, acceptance checks and
 ## Scope and limitations
 Acceptance applies to the tested scenarios, not every possible financial situation. The latest automated count is student-reported; individual results and collection counts should be confirmed from the final pytest output. The overspending screenshot truncated part of the conclusion. Richer advice about optional spending, emergency funds and changing financial circumstances is outside the current five-rule knowledge base and should be evaluated if implemented.
 
-## AI acknowledgement
-ChatGPT assisted with drafting the acceptance criteria and automated test design. The student executed the tests and reported the results.
