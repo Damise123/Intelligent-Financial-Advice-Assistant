@@ -97,6 +97,29 @@ Actual result: The system identified a monthly shortfall of €200 and recommend
 Reasoning trace: S5, S6 → D1 → A2 → T1
 
 Status: PASS
+Test 9 – Structural Financial Deficit
+
+Inputs:
+
+Income: €1,000
+
+Essential expenses: €1,100
+
+Optional spending: €0
+
+Current savings: €100
+
+Target: €1,000
+
+Deadline: 3 months
+
+Expected result: The system should identify that reducing optional spending cannot resolve the financial deficit.
+
+Actual result: The system identified a monthly deficit of €100 and recommended increasing income or reducing essential expenses. An additional tip highlighted heavy essential costs and the importance of an emergency fund.
+
+Reasoning trace: S2, S7 → D4 → A5 → T2
+
+Status: PASS
 ## Evaluation summary
 All six manual scenarios passed (6/6, 100%). An earlier automated pytest run also recorded 33 passes in 0.18 seconds, after a teammate fixed a CLI import error identified during initial testing. These are separate runs; the automated suite should be rerun against the final repository revision.
 
