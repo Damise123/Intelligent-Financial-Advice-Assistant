@@ -87,3 +87,15 @@ d1 = Rule(
     condition=lambda f: f["optional_spending"] >= f["shortfall"],
     conclude=lambda f: {"cutting_optional_fixes_it": True},
 )
+
+# short each month, and even cutting all optional spending wouldn't be enough
+d2 = Rule(
+    name="D2",
+    description="Cutting optional spending alone is not enough",
+    premises=["shortfall", "optional_spending"],
+    condition=lambda f: f["optional_spending"] < f["shortfall"],
+    conclude=lambda f: {
+        "cutting_optional_not_enough": True,
+        "best_monthly_savings": f["monthly_savings"] + f["optional_spending"],
+    },
+)
