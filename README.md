@@ -3,29 +3,27 @@
 **Group DTP · AINL3001 Knowledge-Driven AI · TU Dublin**  
 TU850 BSc in Data Science and Artificial Intelligence · Dr. Bianca Schoen-Phelan
 
-A Python command-line assistant for students saving towards a goal, such as a laptop, who want to know whether they can get there by a chosen deadline. You enter six figures: monthly income, essential expenses, optional spending, current savings, the target amount and the deadline in whole months. The program works out how much you can set aside each month and whether that is enough, then explains how it reached that answer.
+A Python command-line assistant for students saving towards a goal, such as a laptop, by a chosen deadline. You enter six figures: monthly income, essential expenses, optional spending, current savings, the target amount and the deadline in whole months. The program works out how much you can set aside each month and whether that is enough, then explains how it reached that answer.
 
-The calculations only produce the numbers. A knowledge base of 23 IF-THEN rules then turns those numbers into named facts, works out what is causing the situation, and gives a recommendation. Every assessment prints a reasoning trace, so you can follow the chain of rules that led to the advice.
+The calculations only produce the numbers. A knowledge base of 23 IF-THEN rules turns those numbers into named facts, works out what is causing the situation, and gives a recommendation. Every assessment prints a reasoning trace so you can see which rules fired.
 
 It only looks at one goal at a time and assumes income and spending stay the same. It does not include interest, inflation or bank data, and it is not a substitute for financial advice. The [project proposal](proposal/proposal.md) has the original problem description and design.
 
 ## Why this is knowledge-driven AI
 
-A savings calculator can tell you that you are short by EUR 50 a month. That is arithmetic, and it is useful, but it is not yet advice. The same shortfall can mean two different things: maybe optional spending is large enough to close the gap, or maybe even cutting it completely would not be enough. Those conclusions are not sitting in the raw numbers. They come from knowledge about the budget, written as rules.
+A calculator can tell you that you are short by EUR 50 a month. That is just arithmetic. The same shortfall can mean two different things: optional spending might be large enough to close the gap, or cutting it completely might still not be enough. Those conclusions come from rules about the budget, not from the numbers themselves.
 
 We designed the assistant around a few goals:
 
-- The calculator should only supply figures. The knowledge base should decide what those figures mean and what to recommend.
-- The system should cover a useful range of situations, not just "on track" versus "short". It should tell apart a shortfall you can fix by cutting optional spending, one you cannot fix that way, a deficit caused by lifestyle spending, a structural deficit where essentials are too high for income, breaking even with or without optional spending to cut, being on track, being ahead of schedule, and having already reached the goal.
-- Knowledge should be represented as named facts with clear conditions, not buried in a long `if`/`else` tree. For example, optional spending is treated as high when it is over 20% of income, and essentials are treated as heavy when they take more than 70% of income.
-- Advice should come from a chain of reasoning, not from one isolated rule. A typical path is: a situation rule records a shortfall, a diagnosis rule decides whether cutting optional spending would close it, and an advice rule writes the recommendation.
-- The user should be able to see that chain. The inference engine records every rule that fires, which facts it used and which facts it added, and the CLI prints that record as an explanation.
-
-Those choices are what make this a knowledge-driven system rather than a calculator with some printed messages attached.
+- The calculator only supplies figures. The knowledge base decides what they mean and what to recommend.
+- It covers more than just "on track" versus "short". It tells apart a shortfall you can fix by cutting optional spending, one you cannot, a deficit caused by lifestyle spending, a structural deficit where essentials are too high for income, breaking even with or without optional spending to cut, being on track, being ahead of schedule, and having already reached the goal.
+- Knowledge is stored as named facts with clear conditions, not buried in a long `if`/`else` tree. Optional spending is high when it is over 20% of income. Essentials are heavy when they take more than 70% of income.
+- Advice comes from a chain of rules, not one isolated rule. A typical path is: a situation rule records a shortfall, a diagnosis rule decides whether cutting optional spending would close it, and an advice rule writes the recommendation.
+- The user can see that chain. The engine records every rule that fires, which facts it used and which facts it added, and the CLI prints that as an explanation.
 
 ## AIMA framing
 
-The project follows the problem-solving framework used in the labs, based on AIMA (*Artificial Intelligence: A Modern Approach*):
+We used the problem-solving framework from the labs, based on AIMA (*Artificial Intelligence: A Modern Approach*):
 
 | Part | In this project |
 | --- | --- |
@@ -37,11 +35,11 @@ The project follows the problem-solving framework used in the labs, based on AIM
 | Knowledge representation | 23 IF-THEN rules stored as `Rule` objects in `src/knowledge_base.py`, organised in three layers plus tips |
 | Reasoning mechanism | Data-driven forward chaining in `src/inference_engine.py` (repeated modus ponens), with a trace of every rule that fired |
 
-The engine itself knows nothing about money. It only knows how to apply `Rule` objects to a fact dictionary. All of the financial knowledge lives in the knowledge base, which is why we can test the engine with toy rules and the knowledge base with real budgets separately.
+The engine itself knows nothing about money. It just applies `Rule` objects to a fact dictionary. All of the financial knowledge is in the knowledge base, so we can test the engine with toy rules and the knowledge base with real budgets separately.
 
 ## Knowledge representation
 
-Facts are just named values in a dictionary. There are five kinds, and they are built up in order.
+Facts are named values in a dictionary. There are five kinds, built up in order.
 
 ### Input facts
 
@@ -58,7 +56,7 @@ These are the six figures collected by the CLI:
 
 ### Calculated facts
 
-`src/Calculations.py` turns the inputs into three starting figures for the reasoner. These are still numbers, not advice:
+`src/Calculations.py` turns the inputs into three starting figures for the reasoner:
 
 | Fact | How it is worked out |
 | --- | --- |
@@ -66,7 +64,7 @@ These are the six figures collected by the CLI:
 | `monthly_savings` | `income - essential_expenses - optional_spending`, rounded to two decimal places. This can be negative if spending is higher than income |
 | `needed_per_month` | `remaining_target / deadline_months` |
 
-The CLI then merges the budget and these calculated figures into one dictionary, so the rules can see both the raw inputs (for the 20% and 70% checks) and the calculated values.
+The CLI merges the budget and these calculated figures into one dictionary, so the rules can see both the raw inputs (for the 20% and 70% checks) and the calculated values.
 
 ### Situation facts (layer 1)
 
@@ -82,11 +80,11 @@ Situation rules turn the numbers into symbolic facts about the budget:
 | `high_optional_spending` | Optional spending is more than 20% of income |
 | `essentials_heavy` | Essential expenses are more than 70% of income |
 
-`S1` to `S5` describe the main money situation and are mutually exclusive for a given budget. `S6` and `S7` can fire alongside any of those, because a budget can be both short of the goal and heavy on essentials, for example.
+`S1` to `S5` describe the main money situation and are mutually exclusive for a given budget. `S6` and `S7` can fire alongside any of those. A budget can be both short of the goal and heavy on essentials, for example.
 
 ### Diagnosis facts (layer 2)
 
-Diagnosis rules only fire once a situation fact exists. They work out what is causing the problem, or whether the goal will be reached early, and they can add new values as well as flags:
+Diagnosis rules only fire once a situation fact exists. They work out what is causing the problem, or whether the goal will be reached early, and can add new values as well as flags:
 
 | Fact | Meaning |
 | --- | --- |
@@ -111,16 +109,16 @@ The CLI appends the tip under the conclusion, prefixed with `Tip:`, when one is 
 
 Two thresholds are used on the input figures, not on the calculated ones:
 
-- Optional spending is high when it is **strictly greater than 20%** of income. Equal to 20% is not treated as high. This is a simple signal that there is room to cut non-essential spending, not a claim about what a "right" budget looks like.
-- Essential expenses are heavy when they are **strictly greater than 70%** of income. Equal to 70% is not treated as heavy. This is used both as a diagnosis condition for a structural deficit and as a trigger for the emergency-fund tip.
+- Optional spending is high when it is **strictly greater than 20%** of income. Equal to 20% is not treated as high.
+- Essential expenses are heavy when they are **strictly greater than 70%** of income. Equal to 70% is not treated as heavy. This is used in the structural deficit diagnosis and to trigger the emergency-fund tip.
 
-Whole months are rounded **up**, using `math.ceil`, wherever the rules suggest or report a number of months. A goal that would take 4.1 months is treated as 5. That is deliberate: a partial month still has to be lived through before the target is reached.
+Whole months are rounded **up** with `math.ceil` whenever the rules suggest or report a number of months. A goal that would take 4.1 months is treated as 5, because you still need that extra month to reach the target.
 
-These cut-offs are heuristics we chose so the rules have clear, inspectable conditions. They are not personalised and they are not based on a financial-advice standard.
+These cut-offs are simple heuristics so the rules have clear conditions. They are not personalised.
 
 ## The rules
 
-The knowledge base has 23 rules, tried from top to bottom: `S1`–`S7`, then `D1`–`D5`, then `A1`–`A9`, then `T1`–`T2`. More specific advice rules are listed before more general ones, so `A6` (break even, but optional spending can be cut) is checked before `A7` (the general break-even fallback), and `A8` (ahead of schedule) is checked before `A9` (on track, but not early).
+The knowledge base has 23 rules, tried from top to bottom: `S1`–`S7`, then `D1`–`D5`, then `A1`–`A9`, then `T1`–`T2`. More specific advice rules come before more general ones, so `A6` (break even, but optional spending can be cut) is checked before `A7` (the general break-even fallback), and `A8` (ahead of schedule) is checked before `A9` (on track, but not early).
 
 Each rule has a short name, a plain-English description, a list of premises that must already be known, an optional extra condition on the fact values, and a `conclude` function that returns the new facts to add. If a rule has no extra condition, it fires whenever its premises are present.
 
@@ -146,7 +144,7 @@ Each rule has a short name, a plain-English description, a list of premises that
 | D4 | A `deficit` is known, `essentials_heavy` is known, and `optional_spending < deficit` | `structural_deficit = True` |
 | D5 | `on_track` is known and `ceil(remaining_target / monthly_savings) < deadline_months` | `early_months = ceil(remaining_target / monthly_savings)` |
 
-`D4` combines two situation facts: there is a deficit, and essentials are already heavy. That is the point of the diagnosis layer. It does not fire just because spending is higher than income.
+`D4` needs two situation facts: a deficit, and essentials already heavy. It does not fire just because spending is higher than income.
 
 ### Layer 3: advice
 
@@ -175,7 +173,7 @@ Tips only fire after a conclusion already exists.
 
 ## How forward chaining works
 
-The engine lives in `src/inference_engine.py` and is reused by the CLI and the tests. A `Rule` is a dataclass with a name, a description, a list of premise names, a condition (which defaults to always true) and a `conclude` function. `forward_chain(initial_facts, rules)` copies the starting facts and then loops:
+The engine is in `src/inference_engine.py` and is used by the CLI and the tests. A `Rule` is a dataclass with a name, a description, a list of premise names, a condition (which defaults to always true) and a `conclude` function. `forward_chain(initial_facts, rules)` copies the starting facts and then loops:
 
 1. Walk the rule list from the top.
 2. Skip a rule if it has already fired, if any premise is missing, or if its condition is false.
@@ -183,7 +181,7 @@ The engine lives in `src/inference_engine.py` and is reused by the CLI and the t
 4. If new facts were added, record a `Firing` in the trace (the facts used and the facts added), update the fact dictionary, and **start again from the first rule**. That way a higher-priority rule can see the new facts before a lower-priority one does.
 5. Stop when a full pass adds nothing, or raise an error if more than 100 firings occur.
 
-Facts are never overwritten. If a later rule tries to set `conclusion` again, only genuinely new keys are added, and the original conclusion stays. Combined with list order, that is the conflict-resolution strategy: earlier advice wins.
+Facts are never overwritten. If a later rule tries to set `conclusion` again, only genuinely new keys are added, and the original conclusion stays. Together with the rule order, that means earlier advice wins.
 
 The result is an `InferenceResult` with the final facts and the trace. `describe_firing` turns each step into one readable line for the CLI, for example:
 
@@ -191,23 +189,23 @@ The result is an `InferenceResult` with the final facts and the trace. `describe
 S5 Monthly shortfall identified: used monthly_savings=100.00, needed_per_month=150.00 -> shortfall=50.00
 ```
 
-The engine also has an `explain` helper that can walk backwards from a fact and keep only the firings that led to it. The CLI currently prints the full forward trace, which is what you see in the examples below.
+The engine also has an `explain` helper that can walk backwards from a fact and keep only the firings that led to it. The CLI prints the full forward trace, which is what you see in the examples below.
 
 ## Chain examples
 
-Here are three chains in a bit more detail. The full terminal output for these, and for several other budgets, is in the [example outputs](#example-outputs) section.
+Here are three chains in more detail. The full terminal output is in the [example outputs](#example-outputs) section.
 
-**A shortfall you can fix (S5, then D1, then A2).** Income EUR 1000, essentials EUR 700, optional spending EUR 200, nothing saved yet, a EUR 600 target and a 4-month deadline. After expenses there is EUR 100 left each month, but EUR 150 a month is needed. `S5` records `shortfall = 50`. `D1` then compares that shortfall with optional spending: EUR 200 is enough to cover EUR 50, so it adds `cutting_optional_fixes_it`. `A2` uses both of those facts to recommend cutting optional spending by EUR 50. The calculator alone could only have said "you are short by 50". The diagnosis is what turns that into a specific, useful recommendation.
+**A shortfall you can fix (S5, then D1, then A2).** Income EUR 1000, essentials EUR 700, optional spending EUR 200, nothing saved yet, a EUR 600 target and a 4-month deadline. After expenses there is EUR 100 left each month, but EUR 150 is needed. `S5` records `shortfall = 50`. `D1` compares that with optional spending: EUR 200 covers EUR 50, so it adds `cutting_optional_fixes_it`. `A2` uses both facts to recommend cutting optional spending by EUR 50. The calculator on its own would only have said you are short by 50.
 
-**A shortfall you cannot fix just by cutting (S5, S7, then D2, then A3, then T2).** Income EUR 1000, essentials EUR 880, optional spending EUR 20, nothing saved yet, a EUR 600 target and a 3-month deadline. There is still EUR 100 left each month, but EUR 200 is needed, so `S5` records `shortfall = 100`. `S7` also fires, because EUR 880 is more than 70% of income. `D2` sees that optional spending (EUR 20) is smaller than the shortfall, so cutting it completely is not enough; it also adds `best_monthly_savings = 120`. `A3` uses that value to suggest 5 months (`ceil(600 / 120)`), and `T2` adds the emergency-fund tip because essentials are already heavy. This is a longer chain, and it produces a new number (`suggested_months`) rather than only labelling the calculated figures.
+**A shortfall you cannot fix just by cutting (S5, S7, then D2, then A3, then T2).** Income EUR 1000, essentials EUR 880, optional spending EUR 20, nothing saved yet, a EUR 600 target and a 3-month deadline. There is still EUR 100 left each month, but EUR 200 is needed, so `S5` records `shortfall = 100`. `S7` also fires, because EUR 880 is more than 70% of income. `D2` sees that optional spending (EUR 20) is smaller than the shortfall, so cutting it completely is not enough, and it adds `best_monthly_savings = 120`. `A3` uses that to suggest 5 months (`ceil(600 / 120)`), and `T2` adds the emergency-fund tip because essentials are already heavy. This chain also produces a new number, `suggested_months`.
 
-**A lifestyle deficit (S2, S6, then D3, then A4, then T1).** Income EUR 1000, essentials EUR 700, optional spending EUR 400. Spending is higher than income, so the CLI first prints a note, then `S2` records `deficit = 100`. `S6` flags that optional spending is over 20% of income. `D3` checks that the optional spending is large enough to cover the deficit, so the problem is treated as lifestyle spending rather than essentials being too high. `A4` recommends cutting optional spending by at least EUR 100, and `T1` adds the matching tip. The contrasting case is a structural deficit, where essentials already exceed income and `D4`/`A5` fire instead: cutting optional spending cannot close that gap.
+**A lifestyle deficit (S2, S6, then D3, then A4, then T1).** Income EUR 1000, essentials EUR 700, optional spending EUR 400. Spending is higher than income, so the CLI first prints a note, then `S2` records `deficit = 100`. `S6` flags that optional spending is over 20% of income. `D3` checks that optional spending is large enough to cover the deficit, so this is treated as lifestyle spending rather than essentials being too high. `A4` recommends cutting optional spending by at least EUR 100, and `T1` adds the matching tip. If essentials already exceed income, `D4` and `A5` fire instead, because cutting optional spending cannot close that gap.
 
-In all of these, later rules depend on facts added by earlier ones. That is the difference between a chain and a set of isolated rules that each jump straight to a message.
+In all of these, later rules depend on facts added by earlier ones.
 
 ## System architecture
 
-The program is a small pipeline. `main.py` starts the CLI. The CLI collects and checks the six figures, asks the calculation module for the three starting facts, merges those with the original budget, and hands the lot to the inference engine together with the knowledge base. It then prints the figures, the conclusion (and tip, if any) and the trace.
+`main.py` starts the CLI. The CLI collects and checks the six figures, gets the three calculated facts, merges them with the original budget, and passes everything to the inference engine with the knowledge base. It then prints the figures, the conclusion (and tip, if any) and the trace.
 
 ```text
   main.py                     starts the program
@@ -230,7 +228,7 @@ The program is a small pipeline. `main.py` starts the CLI. The CLI collects and 
                               plus testing notes and acceptance criteria
 ```
 
-After each assessment the user can change one figure and run the same pipeline again, start a new budget, or quit. Changing one figure is the "what-if" path: the calculations and the reasoning both run again on the updated budget, so the trace can change as well as the conclusion.
+After each assessment you can change one figure and run the pipeline again, start a new budget, or quit. Changing one figure is the what-if option: the calculations and the reasoning both run again, so the trace can change as well as the conclusion.
 
 ## Installation
 
@@ -244,7 +242,7 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-The virtual environment is optional. If you already have Python 3.10+ and would rather not create one, you can install pytest with `pip install -r requirements.txt` in your current environment, or skip that step if you only want to run the assistant.
+The virtual environment is optional. If you already have Python 3.10+, you can install pytest with `pip install -r requirements.txt` in your current environment, or skip that step if you only want to run the assistant.
 
 ## Required packages
 
@@ -578,35 +576,11 @@ This currently collects **45 tests, all of which pass**. The tests are split acr
 - `tests/test_inference_engine.py` tests the engine on toy rules, not financial ones, so the engine can be checked on its own. The tests cover chaining, missing premises, false conditions, refraction (each rule fires once), the rule that existing facts are not overwritten, the rule that the input dictionary is not modified, the contents of the trace, and the backwards `explain` helper.
 - `tests/test_knowledge_base.py` runs the real rules on concrete budgets. Six named cases (KB01 to KB06) check that the expected rule sequence fires. Further tests check the shortfall-to-suggested-deadline chain, a shortfall that can be fixed by cutting optional spending, a lifestyle deficit, a break-even case with optional spending to cut, the fact that diagnosis rules depend on situation facts, and that every one of those budgets still produces a `conclusion`.
 
-There are also three testing documents, written as part of the testing role:
+There are also three testing documents:
 
 - [tests/acceptance_criteria.md](tests/acceptance_criteria.md) sets out acceptance checks (calculations, validation, achievable and already-met goals, shortfalls, traces, rounding, and the automated suite) and the procedure for running them.
 - [tests/knowledge_base_testing.md](tests/knowledge_base_testing.md) records six manual test budgets, with independently calculated expected values, the actual CLI results, and a short evaluation summary.
-- [docs/evaluation_report.md](docs/evaluation_report.md) reports the testing method, metrics (automated and manual pass rates, rule coverage, chain coverage), a defect that was found and retested (a stale CLI import), and a critical evaluation of the then-current system.
-
-Those three documents were prepared against an earlier five-rule version of the knowledge base (rules R0 to R4) and still describe that version, including a reported automated count of 41 tests. The automated tests in `tests/test_knowledge_base.py` have since been updated for the current 23-rule knowledge base. The 45-test figure above is from a fresh `python -m pytest` run on the current code. The manual budgets and acceptance checks are still a useful record of the testing approach, but the expected rule names and some of the metrics in those documents need a pass to match the new layers.
-
-## Design decisions and alternatives considered
-
-**Forward chaining rather than backward chaining.** We start from a complete budget and want to see what follows from it: the situation, a diagnosis, a recommendation and any tips that apply. That is a data-driven problem, which is what forward chaining is for. The trace is also a natural record of the forward pass. Backward chaining would be a better fit if the user asked a single yes/no question, such as "can I afford this by June?", and we only needed to prove or disprove that query. We would have used it if the assistant were a goal-driven expert system of that kind. Here we usually want all of the applicable facts, not just a proof of one conclusion, so a forward engine was the more direct choice.
-
-**A rule list interpreted by a generic engine, rather than a hardcoded decision tree.** A large `if`/`else` tree in the CLI could have produced similar messages. We avoided that because it mixes knowledge with control flow. Adding a new situation would mean editing the program logic, and it would be much harder to show a trace of intermediate facts. Keeping the knowledge in `Rule` objects means the engine can stay domain-agnostic, the rules can be read as a table, and tests can check either part on its own. The cost is a bit more machinery than a straight decision tree, which we think is worth it for a knowledge-driven project.
-
-**Not machine learning.** We do not have a labelled dataset of good financial advice, and an opaque model would work against the brief, which asks for knowledge representation and reasoning you can inspect. Supervised learning would also be a poor fit for a small, well-structured domain where the conditions can be written down. We would consider it only if the task were something like predicting spending from history, which this project is not.
-
-**Not a constraint solver or a search problem.** The module covers CSP and search, and we did consider whether the assistant should search for a budget that meets the deadline (for example, find a cut in optional spending that makes the goal reachable). That could be a useful extension, and the current what-if menu is a manual version of it. The core task we actually built is classification and explanation: given this budget, what is the situation and what do we recommend? Rules and forward chaining match that task more honestly than forcing it into a path-finding or constraint-satisfaction shape. If we were allocating money across several goals under limits, a CSP would have been the more natural choice.
-
-## Limitations and future work
-
-The assistant assesses one goal at a time and assumes income and spending stay the same until the deadline. It does not model interest, inflation, tax, debt repayments, variable income or unexpected costs, and it does not connect to bank data. The advice is only as good as the figures that are typed in, and it is not a substitute for financial advice.
-
-The 20% and 70% thresholds are simple heuristics. They are easy to explain and to test, but they are not personalised and they are not taken from a financial standard. A student with high rent and very little optional spending is treated the same as anyone else who crosses those lines.
-
-Some of the advice is still fairly general. When the problem is structural, the system can say that essentials are too high or that more income is needed, but it cannot say which essential cost to look at, because it only has one essentials total. It also cannot plan a path of several changes (cut a bit, then extend the deadline, then build an emergency fund) as a sequence.
-
-The testing documents still need to be brought in line with the 23-rule knowledge base, as noted above, and the written group report in `docs/report.md` is where a fuller discussion of the AIMA framing and evaluation can go.
-
-If we had more time, the most useful next steps would be: updating the manual test pack and evaluation metrics for the new rules; letting the user try a suggested cut or deadline automatically rather than typing it through the menu; and, if the project grew, treating "find a feasible cut that meets the deadline" as a small search or CSP problem on top of the existing reasoner.
+- [docs/evaluation_report.md](docs/evaluation_report.md) reports the testing method, metrics (automated and manual pass rates, rule coverage, chain coverage), a defect that was found and retested (a stale CLI import), and a critical evaluation of the system.
 
 ## Project structure
 
@@ -637,7 +611,7 @@ Intelligent-Financial-Advice-Assistant/
 └── presentation/
 ```
 
-`assets/`, `data/` and `presentation/` are reserved folders from the assignment structure (for images, data files and presentation materials). They are not used by the running program.
+`assets/`, `data/` and `presentation/` are for images, data files and presentation materials. The program does not use them.
 
 ## Team contribution statement
 
@@ -651,4 +625,4 @@ Intelligent-Financial-Advice-Assistant/
 
 ## Module and assignment
 
-This repository is the group submission for **AINL3001 Knowledge-Driven AI** at TU Dublin (TU850 BSc in Data Science and Artificial Intelligence), taught by Dr. Bianca Schoen-Phelan. We are group DTP. The project is a knowledge-driven AI system, assessed on the repository, a short presentation and live demonstration, and an individual reflection. The final repository is due on Monday 30 November 2026 at 10:00 (Europe/Dublin).
+This is the group submission for **AINL3001 Knowledge-Driven AI** at TU Dublin (TU850 BSc in Data Science and Artificial Intelligence), taught by Dr. Bianca Schoen-Phelan. We are group DTP. Assessment is based on the repository, a short presentation and live demonstration, and an individual reflection. The final repository is due on Monday 30 November 2026 at 10:00 (Europe/Dublin).
