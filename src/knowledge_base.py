@@ -228,3 +228,12 @@ a9 = Rule(
     premises=["on_track"],
     conclude=lambda f: {"conclusion": "Your goal is achievable by the deadline."},
 )
+
+
+# order matters: the engine checks rules top to bottom
+RULES = [
+    s1, s2, s3, s4, s5, s6, s7,
+    d1, d2, d3, d4, d5,
+    a1, a2, a3, a4, a5, a6, a7, a8, a9,
+    t1, t2,
+]
