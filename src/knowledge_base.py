@@ -176,3 +176,14 @@ a4 = Rule(
                       f"the losses so you can start saving."
     },
 )
+
+a5 = Rule(
+    name="A5",
+    description="Advise increasing income or reducing essentials",
+    premises=["structural_deficit", "deficit"],
+    conclude=lambda f: {
+        "conclusion": f"Your essential expenses are too high for your income, leaving a gap "
+                      f"of EUR {f['deficit']:.2f} a month that optional cuts can't close. "
+                      f"You need more income or lower essential costs before saving is possible."
+    },
+)
