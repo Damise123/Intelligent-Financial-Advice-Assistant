@@ -45,7 +45,7 @@ The CLI collects and checks the six figures. The calculation module turns them i
      ▼
   src/cli.py                  shows the figures, the conclusion and which rules fired
 
-  tests/test_cli.py, tests/test_inference_engine.py   check the inputs, the CLI and the engine
+  tests/                      automated tests for the CLI, the engine and the knowledge base rules
 ```
 
 Rule order matters. The engine tries them from top to bottom, so the "already saved enough" and "nothing left after expenses" cases are checked first.
@@ -135,13 +135,13 @@ The knowledge base is five rules. R2 and R4 are the chaining pair: R2 records th
 
 ## Tests
 
-There are tests for the CLI and the inference engine. From the repository root:
+There are automated tests for the CLI, the inference engine and the knowledge base rules. From the repository root:
 
 ```bash
 python -m pytest
 ```
 
-This currently collects 33 tests, all of which should pass.
+This currently collects 41 tests, all of which should pass. The knowledge base tests run six example budgets (one for each outcome, including the R2 to R4 shortfall chain) and check the right rules fire. The first five budgets were also run by hand through the CLI, recorded in [tests/knowledge_base_testing.md](tests/knowledge_base_testing.md).
 
 ## Project structure
 
@@ -162,7 +162,9 @@ Intelligent-Financial-Advice-Assistant/
 │   └── inference_engine.py       # forward chaining and explanation trace
 └── tests/
     ├── test_cli.py
-    └── test_inference_engine.py
+    ├── test_inference_engine.py
+    ├── test_knowledge_base.py
+    └── knowledge_base_testing.md # manual test budgets and results
 ```
 
 ## Team
