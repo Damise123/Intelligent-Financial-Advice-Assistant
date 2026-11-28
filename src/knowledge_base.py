@@ -10,4 +10,13 @@ from src.inference_engine import Rule
 
 # Rules are tried top to bottom, so more specific rules come before general ones.
 
+# Layer 1: situation
 
+# the target is already covered by current savings
+s1 = Rule(
+    name="S1",
+    description="Current savings cover the target",
+    premises=["remaining_target"],
+    condition=lambda f: f["remaining_target"] == 0,
+    conclude=lambda f: {"goal_met": True},
+)
