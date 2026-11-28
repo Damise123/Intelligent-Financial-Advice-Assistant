@@ -108,3 +108,13 @@ d3 = Rule(
     condition=lambda f: f["optional_spending"] >= f["deficit"],
     conclude=lambda f: {"deficit_caused_by_lifestyle": True},
 )
+
+
+# losing money, essentials are heavy and optional cuts can't fix it
+d4 = Rule(
+    name="D4",
+    description="Deficit is structural (essentials too high for income)",
+    premises=["deficit", "essentials_heavy", "optional_spending"],
+    condition=lambda f: f["optional_spending"] < f["deficit"],
+    conclude=lambda f: {"structural_deficit": True},
+)
