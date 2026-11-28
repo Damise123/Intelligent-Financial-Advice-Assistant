@@ -20,3 +20,12 @@ s1 = Rule(
     condition=lambda f: f["remaining_target"] == 0,
     conclude=lambda f: {"goal_met": True},
 )
+
+# spending more than you earn each month
+s2 = Rule(
+    name="S2",
+    description="Spending is higher than income",
+    premises=["monthly_savings"],
+    condition=lambda f: f["monthly_savings"] < 0,
+    conclude=lambda f: {"deficit": -f["monthly_savings"]},
+)
