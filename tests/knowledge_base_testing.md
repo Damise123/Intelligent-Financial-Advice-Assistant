@@ -59,5 +59,3 @@ Run each budget through the completed application. Record its actual output and 
 ## Limitations
 These six scenarios do not establish correctness for all budgets. They do not test variable income, interest, unexpected expenses or every possible rule interaction. Nonzero optional spending and positive but insufficient monthly savings were covered by KB06, but other combinations remain untested.
 
-## AI acknowledgement
-Generative AI assisted with drafting fictional test scenarios and documentation. The student executed the six scenarios and supplied terminal screenshots used to record the actual results.
