@@ -165,3 +165,14 @@ a3 = Rule(
                       f"months, so consider a longer deadline or more income.",
     },
 )
+
+a4 = Rule(
+    name="A4",
+    description="Advise cutting optional spending to stop the deficit",
+    premises=["deficit_caused_by_lifestyle", "deficit"],
+    conclude=lambda f: {
+        "conclusion": f"You are spending EUR {f['deficit']:.2f} more than you earn each "
+                      f"month. Cutting optional spending by at least that much would stop "
+                      f"the losses so you can start saving."
+    },
+)
