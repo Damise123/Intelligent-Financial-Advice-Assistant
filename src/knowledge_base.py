@@ -239,6 +239,17 @@ t1 = Rule(
     },
 )
 
+t2 = Rule(
+    name="T2",
+    description="Tip about heavy essential costs",
+    premises=["essentials_heavy", "conclusion"],
+    conclude=lambda f: {
+        "tip": "Essentials take over 70% of your income, which leaves little room for "
+               "unexpected costs. An emergency fund is worth building."
+    },
+)
+
+
 # order matters: the engine checks rules top to bottom
 RULES = [
     s1, s2, s3, s4, s5, s6, s7,
