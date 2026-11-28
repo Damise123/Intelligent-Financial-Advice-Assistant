@@ -120,6 +120,37 @@ Actual result: The system identified a monthly deficit of €100 and recommended
 Reasoning trace: S2, S7 → D4 → A5 → T2
 
 Status: PASS
+Updated Testing Summary
+
+Metric
+
+Result
+
+Original manual tests passed
+
+6/6
+
+Updated architecture manual tests passed
+
+3/3
+
+Cumulative manual tests passed
+
+9/9
+
+Reasoning layers validated
+
+3/3
+
+Distinct updated rules observed
+
+13
+
+Manual test pass rate
+
+100%
+
+The additional tests demonstrate that the updated knowledge base can identify financial situations, diagnose their causes and generate appropriate recommendations through multi-layer forward chaining. Full rule coverage of the expanded knowledge base has not yet been established.
 ## Evaluation summary
 All six manual scenarios passed (6/6, 100%). An earlier automated pytest run also recorded 33 passes in 0.18 seconds, after a teammate fixed a CLI import error identified during initial testing. These are separate runs; the automated suite should be rerun against the final repository revision.
 
