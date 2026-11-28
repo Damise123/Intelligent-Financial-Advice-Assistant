@@ -63,12 +63,12 @@ def forward_chain(initial_facts, rules, max_steps=100):
     """Apply rules to the facts until nothing new can be inferred.
 
     - Rules are tried in the order they appear in the knowledge base, so
-      list order is the conflict-resolution strategy.
+        list order is the conflict-resolution strategy.
     - Each rule fires at most once (refraction), which guarantees the loop
-      stops even if a rule's condition stays true.
+        stops even if a rule's condition stays true.
     - Facts are never overwritten: if a rule tries to set a fact that is
-      already known, only its genuinely new facts are added. This keeps
-      reasoning monotonic, as in propositional forward chaining.
+        already known, only its genuinely new facts are added. This keeps
+        reasoning monotonic, as in propositional forward chaining.
     """
     facts = dict(initial_facts)
     result = InferenceResult(facts=facts, initial=set(initial_facts))
@@ -145,7 +145,9 @@ def describe_firing(firing):
     """
     used = ", ".join(f"{k}={format_value(v)}" for k, v in firing.used.items())
     added = ", ".join(
-        "conclusion reached" if k == "conclusion" else f"{k}={format_value(v)}"
+        "conclusion reached" if k == "conclusion"
+        else f"{k} added" if k.startswith("tip")
+        else f"{k}={format_value(v)}"
         for k, v in firing.added.items()
     )
     return f"{firing.rule.name} {firing.rule.description}: used {used} -> {added}"

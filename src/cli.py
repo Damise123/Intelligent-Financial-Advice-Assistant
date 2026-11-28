@@ -1,6 +1,5 @@
 from src.Calculations import calculate
-from src.inference_engine import forward_chain, describe_firing
-from src.knowledge_base import RULES
+from src.reasoning import run_reasoning
 
 FIELDS = [
     ("income", "Monthly income (EUR): ", "amount"),
@@ -85,24 +84,14 @@ def show_result(budget, facts, result):
     print(f"Needed per month:       EUR {facts['needed_per_month']:.2f}")
     print(f"Deadline:               {budget['deadline_months']} months")
     print(f"\nConclusion: {result['conclusion']}")
-    print("\nWhy: these rules fired:")
+    print("\nWhy: the chain of rules that led to this conclusion:")
     for rule in result["rules_fired"]:
         print(f"  - {rule}")
+    for tip in result.get("tips", []):
+        print(f"\nTip: {tip['text']}")
+        print(f"     (reasoning chain: {' -> '.join(tip['chain'])})")
     print("================================")
 
-
-# Reasoning: runs the knowledge base rules through forward chaining
-
-def run_reasoning(facts):
-    """Run the knowledge base through forward chaining and return the conclusion and fired rules."""
-    result = forward_chain(facts, RULES)
-    conclusion = result.facts["conclusion"]
-    if "tip" in result.facts:
-        conclusion += "\nTip: " + result.facts["tip"]
-    return {
-        "conclusion": conclusion,
-        "rules_fired": [describe_firing(firing) for firing in result.trace],
-    }
 
 def assess(budget):
     """Connect the modules: budget -> calculations -> reasoning -> display."""
