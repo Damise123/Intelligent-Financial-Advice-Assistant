@@ -89,6 +89,13 @@ Current savings: €100
 Target: €1,000
 
 Deadline: 3 months
+Expected result: The system should identify the monthly shortfall and recommend reducing optional spending.
+
+Actual result: The system identified a monthly shortfall of €200 and recommended reducing optional spending by €200. It also provided a tip explaining that optional spending exceeded 20% of income.
+
+Reasoning trace: S5, S6 → D1 → A2 → T1
+
+Status: PASS
 ## Evaluation summary
 All six manual scenarios passed (6/6, 100%). An earlier automated pytest run also recorded 33 passes in 0.18 seconds, after a teammate fixed a CLI import error identified during initial testing. These are separate runs; the automated suite should be rerun against the final repository revision.
 
