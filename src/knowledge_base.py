@@ -56,7 +56,10 @@ s5 = Rule(
     description="Monthly shortfall identified",
     premises=["monthly_savings", "needed_per_month"],
     condition=lambda f: 0 < f["monthly_savings"] < f["needed_per_month"],
-    conclude=lambda f: {"shortfall": f["needed_per_month"] - f["monthly_savings"]},
+    # round up to the nearest cent so tiny gaps show as EUR 0.01 not EUR 0.00
+    conclude=lambda f: {
+        "shortfall": math.ceil(round((f["needed_per_month"] - f["monthly_savings"]) * 100, 6)) / 100
+    },
 )
 
 # optional spending takes more than 20% of income
