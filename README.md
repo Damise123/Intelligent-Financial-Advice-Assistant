@@ -29,17 +29,23 @@ Following the problem-solving framework from the labs:
 
 The CLI collects and checks the six figures. The calculation module turns them into the three starting facts: how much is still left to save, how much is left after monthly expenses, and how much needs to be saved each month to meet the deadline. Forward chaining then applies the knowledge base and returns a conclusion plus the trace.
 
-```mermaid
-flowchart TD
-    A[User enters income, expenses, savings, target and deadline] --> B[CLI validates the inputs]
-    B -->|invalid| A
-    B -->|valid| C[Calculations: remaining target, monthly savings, amount needed per month]
-    C --> D[Starting facts]
-    D --> E[Forward chaining over the knowledge base]
-    KB[(Rules R0 to R4)] --> E
-    E --> F[Conclusion plus the rules that fired]
-    F --> G[CLI shows the figures, conclusion and explanation]
-    G -->|change one figure or start again| A
+```text
+  main.py                     starts the program
+     │
+     ▼
+  src/cli.py                  asks for the budget and checks the inputs
+     │
+     ▼
+  src/Calculations.py         remaining target, monthly savings, amount needed per month
+     │                        (these become the starting facts)
+     ▼
+  src/inference_engine.py ◄── src/knowledge_base.py
+     │                        forward chaining over rules R0 to R4,
+     │                        records every rule that fires
+     ▼
+  src/cli.py                  shows the figures, the conclusion and which rules fired
+
+  tests/test_cli.py, tests/test_inference_engine.py   check the inputs, the CLI and the engine
 ```
 
 Rule order matters. The engine tries them from top to bottom, so the "already saved enough" and "nothing left after expenses" cases are checked first.
