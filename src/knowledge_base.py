@@ -56,7 +56,10 @@ s5 = Rule(
     description="Monthly shortfall identified",
     premises=["monthly_savings", "needed_per_month"],
     condition=lambda f: 0 < f["monthly_savings"] < f["needed_per_month"],
-    conclude=lambda f: {"shortfall": f["needed_per_month"] - f["monthly_savings"]},
+    # round up to the nearest cent so tiny gaps show as EUR 0.01 not EUR 0.00
+    conclude=lambda f: {
+        "shortfall": math.ceil(round((f["needed_per_month"] - f["monthly_savings"]) * 100, 6)) / 100
+    },
 )
 
 # optional spending takes more than 20% of income
@@ -108,7 +111,6 @@ d3 = Rule(
     condition=lambda f: f["optional_spending"] >= f["deficit"],
     conclude=lambda f: {"deficit_caused_by_lifestyle": True},
 )
-
 
 # losing money, essentials are heavy and optional cuts can't fix it
 d4 = Rule(
@@ -229,13 +231,15 @@ a9 = Rule(
     conclude=lambda f: {"conclusion": "Your goal is achievable by the deadline."},
 )
 
+# Tips: each one writes its own fact so both can show at once
+
 t1 = Rule(
     name="T1",
     description="Tip about high optional spending",
     premises=["high_optional_spending", "conclusion"],
     conclude=lambda f: {
-        "tip": "Optional spending is over 20% of your income, so trimming it is the "
-               "quickest way to save faster."
+        "tip_optional": "Optional spending is over 20% of your income, so trimming it is "
+                        "the quickest way to save faster."
     },
 )
 
@@ -244,8 +248,8 @@ t2 = Rule(
     description="Tip about heavy essential costs",
     premises=["essentials_heavy", "conclusion"],
     conclude=lambda f: {
-        "tip": "Essentials take over 70% of your income, which leaves little room for "
-               "unexpected costs. An emergency fund is worth building."
+        "tip_essentials": "Essentials take over 70% of your income, which leaves little "
+                          "room for unexpected costs. An emergency fund is worth building."
     },
 )
 
