@@ -29,3 +29,12 @@ s2 = Rule(
     condition=lambda f: f["monthly_savings"] < 0,
     conclude=lambda f: {"deficit": -f["monthly_savings"]},
 )
+
+# spending exactly what you earn, nothing left to save
+s3 = Rule(
+    name="S3",
+    description="Spending equals income",
+    premises=["monthly_savings", "remaining_target"],
+    condition=lambda f: f["monthly_savings"] == 0 and f["remaining_target"] > 0,
+    conclude=lambda f: {"break_even": True},
+)
