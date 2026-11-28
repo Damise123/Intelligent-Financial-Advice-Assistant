@@ -1,7 +1,7 @@
 # Knowledge Base Testing – Intelligent Financial Advice Assistant
 
 ## Purpose
-These five fictional student budgets are manual test cases for evaluating financial calculations and knowledge-driven reasoning. Expected outcomes are based on constant monthly income and expenses, with no interest or additional income. The repository is still under development; actual outputs and pass/fail statuses must be recorded after execution. These are proposed tests, not verified system rules or exact output messages.
+These five fictional student budgets are manual test cases for evaluating financial calculations and knowledge-driven reasoning. Expected outcomes are based on constant monthly income and expenses, with no interest or additional income. The five scenarios were executed manually on 28 November 2026. Optional monthly spending was set to €0 in every scenario. Projected savings in the table are independently calculated expectations, not displayed application outputs.
 
 ## Test cases
 
@@ -32,19 +32,24 @@ Expected answer: The goal has already been achieved because current savings exce
 
 ## Actual results
 
-| ID | Actual system output | Pass/fail | Notes |
-|---|---|---|---|
-| KB01 | Pending | Not run | |
-| KB02 | Pending | Not run | |
-| KB03 | Pending | Not run | |
-| KB04 | Pending | Not run | |
-| KB05 | Pending | Not run | |
+| ID | Still to save | Monthly savings | Needed per month | Actual conclusion (paraphrased) | Rule | Result |
+|---|---:|---:|---:|---|---|---|
+| KB01 | €800 | €400 | €266.67 | Goal achievable by deadline | R1 | Pass |
+| KB02 | €900 | -€150 | €150 | Overspending detected; no savings surplus | R3 | Pass |
+| KB03 | €400 | €0 | €100 | Reduce spending or increase income | R3 | Pass |
+| KB04 | €900 | €300 | €300 | Goal achievable by deadline | R1 | Pass |
+| KB05 | €0 | €300 | €0 | Already enough saved | R0 | Pass |
+
+## Evaluation summary
+All five manual scenarios passed. An earlier automated pytest run also recorded 33 passes in 0.18 seconds, after a teammate fixed a CLI import error identified during initial testing. These are separate runs; the automated suite should be rerun against the final repository revision.
+
+The manual tests verified rules R0, R1 and R3. The overspending screenshot showed the warning, calculations and rule but truncated part of the conclusion. No claim is made that every knowledge base rule was tested.
 
 ## How to evaluate
 Run each budget through the completed application. Record its actual output and compare the calculations, goal classification and reasoning against the expected outcomes. Equivalent wording is acceptable. If a rule or output differs, inspect the implemented knowledge base and document the discrepancy before deciding whether it is a defect or an intended design choice.
 
 ## Limitations
-These five scenarios do not establish correctness for all budgets. They do not test variable income, interest, unexpected expenses or every possible rule interaction. The exact implemented knowledge base has not been inspected for this draft.
+These five scenarios do not establish correctness for all budgets. They do not test variable income, interest, unexpected expenses or every possible rule interaction. Nonzero optional spending and positive but insufficient monthly savings were not covered by these five scenarios.
 
 ## AI acknowledgement
-Generative AI assisted with drafting fictional test scenarios and documentation. The student should verify the expected outcomes, execute the tests and record the actual results.
+Generative AI assisted with drafting fictional test scenarios and documentation. The student executed the five scenarios and supplied terminal screenshots used to record the actual results.
