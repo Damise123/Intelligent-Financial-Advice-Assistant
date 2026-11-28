@@ -130,3 +130,14 @@ d5 = Rule(
         "early_months": math.ceil(f["remaining_target"] / f["monthly_savings"])
     },
 )
+
+# Layer 3: advice
+
+a1 = Rule(
+    name="A1",
+    description="Advise that the goal is already met",
+    premises=["goal_met"],
+    conclude=lambda f: {"conclusion": "You already have enough saved for this goal."},
+)
+
+
