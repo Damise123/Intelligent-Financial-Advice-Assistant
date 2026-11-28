@@ -118,3 +118,15 @@ d4 = Rule(
     condition=lambda f: f["optional_spending"] < f["deficit"],
     conclude=lambda f: {"structural_deficit": True},
 )
+
+# on track and would finish before the deadline at the current rate
+d5 = Rule(
+    name="D5",
+    description="Ahead of schedule",
+    premises=["on_track", "remaining_target", "monthly_savings", "deadline_months"],
+    condition=lambda f: math.ceil(f["remaining_target"] / f["monthly_savings"])
+    < f["deadline_months"],
+    conclude=lambda f: {
+        "early_months": math.ceil(f["remaining_target"] / f["monthly_savings"])
+    },
+)
