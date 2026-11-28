@@ -99,3 +99,12 @@ d2 = Rule(
         "best_monthly_savings": f["monthly_savings"] + f["optional_spending"],
     },
 )
+
+# losing money, but it's down to optional spending
+d3 = Rule(
+    name="D3",
+    description="Deficit is caused by optional spending",
+    premises=["deficit", "optional_spending"],
+    condition=lambda f: f["optional_spending"] >= f["deficit"],
+    conclude=lambda f: {"deficit_caused_by_lifestyle": True},
+)
