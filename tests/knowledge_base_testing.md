@@ -70,7 +70,25 @@ Deadline: 4 months
 Expected result: The system should identify that the goal can be achieved ahead of schedule.
 
 Actual result: The system calculated monthly savings of €600 and required monthly savings of €175. It determined that the goal could be achieved in two months.
+Reasoning trace: S4 → D5 → A8
 
+Status: PASS
+
+Test 8 – Optional Spending Reduction
+
+Inputs:
+
+Income: €1,000
+
+Essential expenses: €600
+
+Optional spending: €300
+
+Current savings: €100
+
+Target: €1,000
+
+Deadline: 3 months
 ## Evaluation summary
 All six manual scenarios passed (6/6, 100%). An earlier automated pytest run also recorded 33 passes in 0.18 seconds, after a teammate fixed a CLI import error identified during initial testing. These are separate runs; the automated suite should be rerun against the final repository revision.
 
