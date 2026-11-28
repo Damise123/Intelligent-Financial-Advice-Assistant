@@ -11,11 +11,11 @@ The testing approach combines automated Pytest checks with six fictional budget 
 | Metric | Definition | Observed result |
 |---|---|---|
 | Automated test pass rate | Passed / collected tests | 45 passes reported; 100% if 45 collected with no skips or failures |
-| Manual test pass rate | Successful scenarios / scenarios executed | 6/6 (100%) |
+| Manual test pass rate | Successful scenarios / scenarios executed | 9/9 (100%) |
 | Manual rule coverage | Distinct rules observed / existing rules | 13/23 (56.23%) |
 | Multi-rule financial chain coverage | Existing explicit financial chains verified | 1/1 (R2 → R4) |
 | Manual recommendation agreement | Conclusions consistent with expected outcomes | 6/6 recorded; part of KB02 conclusion was truncated in screenshot |
-| Successful test executions | Automated passes + manual passes | 47 (includes overlapping scenarios) |
+| Successful test executions | Automated passes + manual passes | 54 (includes overlapping scenarios) |
 | Defects identified and retested | Known defects reported and checked after correction | 1 CLI import defect |
 
 ### Updated Rule and Reasoning Chain Coverage
