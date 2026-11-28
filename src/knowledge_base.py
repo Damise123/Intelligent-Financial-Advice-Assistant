@@ -210,3 +210,14 @@ a7 = Rule(
                       "alone will not help. You need to cut spending or increase income."
     },
 )
+
+a8 = Rule(
+    name="A8",
+    description="Advise that the goal will be reached early",
+    premises=["early_months", "deadline_months"],
+    conclude=lambda f: {
+        "conclusion": f"Your goal is achievable by the deadline. At your current rate you "
+                      f"would reach it in {f['early_months']} months, "
+                      f"{f['deadline_months'] - f['early_months']} ahead of schedule."
+    },
+)
