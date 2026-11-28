@@ -187,3 +187,16 @@ a5 = Rule(
                       f"You need more income or lower essential costs before saving is possible."
     },
 )
+
+a6 = Rule(
+    name="A6",
+    description="Advise freeing up money from optional spending",
+    premises=["break_even", "optional_spending", "remaining_target"],
+    condition=lambda f: f["optional_spending"] > 0,
+    conclude=lambda f: {
+        "conclusion": f"Your expenses use up all of your income, so extending the deadline "
+                      f"alone will not help. Cutting optional spending would free up to "
+                      f"EUR {f['optional_spending']:.2f} a month, enough to reach the goal in "
+                      f"{math.ceil(f['remaining_target'] / f['optional_spending'])} months."
+    },
+)
