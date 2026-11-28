@@ -47,6 +47,29 @@ Expected answer: Essential expenses of €600 and optional spending of €300 le
 
 ### KB06 – Reasoning trace validation
 The terminal output confirmed that R2 added `shortfall=200.00` and R4 used that fact to infer `suggested_months=9` and reach the conclusion. All expected calculations, the recommendation and the rule sequence matched the actual output.
+Testing the Updated Three-Layer Knowledge Base
+
+Following the implementation of the situation, diagnosis and advice layers, three additional manual tests were conducted to validate the updated reasoning system.
+
+Test 7 – Early Goal Achievement
+
+Inputs:
+
+Income: €1,000
+
+Essential expenses: €400
+
+Optional spending: €0
+
+Current savings: €300
+
+Target: €1,000
+
+Deadline: 4 months
+
+Expected result: The system should identify that the goal can be achieved ahead of schedule.
+
+Actual result: The system calculated monthly savings of €600 and required monthly savings of €175. It determined that the goal could be achieved in two months.
 
 ## Evaluation summary
 All six manual scenarios passed (6/6, 100%). An earlier automated pytest run also recorded 33 passes in 0.18 seconds, after a teammate fixed a CLI import error identified during initial testing. These are separate runs; the automated suite should be rerun against the final repository revision.
