@@ -150,3 +150,18 @@ a2 = Rule(
                       f"a month would get you there on time."
     },
 )
+
+a3 = Rule(
+    name="A3",
+    description="Advise a longer deadline",
+    premises=["cutting_optional_not_enough", "shortfall", "best_monthly_savings",
+              "remaining_target"],
+    conclude=lambda f: {
+        "suggested_months": math.ceil(f["remaining_target"] / f["best_monthly_savings"]),
+        "conclusion": f"You are short by EUR {f['shortfall']:.2f} per month, and cutting "
+                      f"optional spending alone won't cover it. If you cut it completely "
+                      f"you could reach the goal in "
+                      f"{math.ceil(f['remaining_target'] / f['best_monthly_savings'])} "
+                      f"months, so consider a longer deadline or more income.",
+    },
+)
