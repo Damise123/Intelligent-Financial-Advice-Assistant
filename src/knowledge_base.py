@@ -11,4 +11,3 @@ from src.inference_engine import Rule
 # Rules are tried top to bottom, so more specific rules come before general ones.
 
 
-RULES = [r0, r3, r1, r2, r4]
