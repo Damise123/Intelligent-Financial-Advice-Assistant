@@ -76,3 +76,14 @@ s7 = Rule(
     condition=lambda f: f["essential_expenses"] > 0.7 * f["income"],
     conclude=lambda f: {"essentials_heavy": True},
 )
+
+# Layer 2: diagnosis
+
+# short each month but optional spending is big enough to cover the gap
+d1 = Rule(
+    name="D1",
+    description="Cutting optional spending would close the shortfall",
+    premises=["shortfall", "optional_spending"],
+    condition=lambda f: f["optional_spending"] >= f["shortfall"],
+    conclude=lambda f: {"cutting_optional_fixes_it": True},
+)
