@@ -50,7 +50,7 @@ The current knowledge base contains only five rules and one explicit multi-rule 
 
 Future work should introduce rules that identify adjustable spending, determine whether spending reductions can close a shortfall, and recommend alternatives when reductions are insufficient. These are proposed enhancements, not implemented or tested features. Additional acceptance tests should verify each new rule and its interactions, including competing recommendations.
 
-Evaluation of the Updated Three-Layer Architecture
+## 6.5 Evaluation of the Updated Three-Layer Architecture
 
 Updated Evaluation Metrics
 
