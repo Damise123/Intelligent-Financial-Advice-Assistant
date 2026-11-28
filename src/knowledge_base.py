@@ -58,3 +58,12 @@ s5 = Rule(
     condition=lambda f: 0 < f["monthly_savings"] < f["needed_per_month"],
     conclude=lambda f: {"shortfall": f["needed_per_month"] - f["monthly_savings"]},
 )
+
+# optional spending takes more than 20% of income
+s6 = Rule(
+    name="S6",
+    description="Optional spending is high (over 20% of income)",
+    premises=["optional_spending", "income"],
+    condition=lambda f: f["optional_spending"] > 0.2 * f["income"],
+    conclude=lambda f: {"high_optional_spending": True},
+)
