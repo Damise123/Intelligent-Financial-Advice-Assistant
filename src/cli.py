@@ -1,5 +1,6 @@
 from src.Calculations import calculate
-from src.placeholders import run_reasoning
+from src.inference_engine import forward_chain, describe_firing
+from src.knowledge_base import RULES
 
 FIELDS = [
     ("income", "Monthly income (EUR): ", "amount"),
