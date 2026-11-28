@@ -221,3 +221,10 @@ a8 = Rule(
                       f"{f['deadline_months'] - f['early_months']} ahead of schedule."
     },
 )
+
+a9 = Rule(
+    name="A9",
+    description="Advise that the goal is achievable",
+    premises=["on_track"],
+    conclude=lambda f: {"conclusion": "Your goal is achievable by the deadline."},
+)
