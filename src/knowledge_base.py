@@ -200,3 +200,13 @@ a6 = Rule(
                       f"{math.ceil(f['remaining_target'] / f['optional_spending'])} months."
     },
 )
+
+a7 = Rule(
+    name="A7",
+    description="Advise increasing income",
+    premises=["break_even"],
+    conclude=lambda f: {
+        "conclusion": "Your expenses use up all of your income, so extending the deadline "
+                      "alone will not help. You need to cut spending or increase income."
+    },
+)
