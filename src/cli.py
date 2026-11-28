@@ -97,8 +97,9 @@ def run_reasoning(facts):
     """Run the knowledge base through forward chaining and return the conclusion and fired rules."""
     result = forward_chain(facts, RULES)
     conclusion = result.facts["conclusion"]
-    if "tip" in result.facts:
-        conclusion += "\nTip: " + result.facts["tip"]
+    for key in ("tip_optional", "tip_essentials"):
+        if key in result.facts:
+            conclusion += "\nTip: " + result.facts[key]
     return {
         "conclusion": conclusion,
         "rules_fired": [describe_firing(firing) for firing in result.trace],
