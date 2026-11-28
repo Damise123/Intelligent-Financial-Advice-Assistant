@@ -47,6 +47,7 @@ Expected answer: Essential expenses of €600 and optional spending of €300 le
 
 ### KB06 – Reasoning trace validation
 The terminal output confirmed that R2 added `shortfall=200.00` and R4 used that fact to infer `suggested_months=9` and reach the conclusion. All expected calculations, the recommendation and the rule sequence matched the actual output.
+
 Testing the Updated Three-Layer Knowledge Base
 
 Following the implementation of the situation, diagnosis and advice layers, three additional manual tests were conducted to validate the updated reasoning system.
