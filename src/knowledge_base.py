@@ -67,3 +67,12 @@ s6 = Rule(
     condition=lambda f: f["optional_spending"] > 0.2 * f["income"],
     conclude=lambda f: {"high_optional_spending": True},
 )
+
+# essentials take more than 70% of income
+s7 = Rule(
+    name="S7",
+    description="Essential expenses are heavy (over 70% of income)",
+    premises=["essential_expenses", "income"],
+    condition=lambda f: f["essential_expenses"] > 0.7 * f["income"],
+    conclude=lambda f: {"essentials_heavy": True},
+)
