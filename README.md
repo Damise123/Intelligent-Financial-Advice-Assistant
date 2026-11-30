@@ -570,8 +570,9 @@ From the repository root:
 python -m pytest
 ```
 
-This currently collects **45 tests, all of which pass**. The tests are split across three files:
+This currently collects **52 tests, all of which pass**. The tests are split across three files:
 
+- `tests/test_reasoning.py` checks that each explanation shows only the rules that led to the  conclusion, a four step chain, two tips with their own chains, and that a missing conclusion is handled instead of crashing.
 - `tests/test_cli.py` checks input parsing (valid and invalid amounts and deadlines, including euro signs and commas), re-prompting, the spending and already-saved warnings, and a full run of the laptop example that then changes the deadline from 4 months to 6.
 - `tests/test_inference_engine.py` tests the engine on toy rules, not financial ones, so the engine can be checked on its own. The tests cover chaining, missing premises, false conditions, refraction (each rule fires once), the rule that existing facts are not overwritten, the rule that the input dictionary is not modified, the contents of the trace, and the backwards `explain` helper.
 - `tests/test_knowledge_base.py` runs the real rules on concrete budgets. Six named cases (KB01 to KB06) check that the expected rule sequence fires. Further tests check the shortfall-to-suggested-deadline chain, a shortfall that can be fixed by cutting optional spending, a lifestyle deficit, a break-even case with optional spending to cut, the fact that diagnosis rules depend on situation facts, and that every one of those budgets still produces a `conclusion`.
