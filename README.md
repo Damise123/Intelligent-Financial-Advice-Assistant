@@ -570,7 +570,7 @@ From the repository root:
 python -m pytest
 ```
 
-This currently collects **52 tests, all of which pass**. The tests are split across three files:
+This currently collects **52 tests, all of which pass**. The tests are split across four files:
 
 - `tests/test_reasoning.py` checks that each explanation shows only the rules that led to the  conclusion, a four step chain, two tips with their own chains, and that a missing conclusion is handled instead of crashing.
 - `tests/test_cli.py` checks input parsing (valid and invalid amounts and deadlines, including euro signs and commas), re-prompting, the spending and already-saved warnings, and a full run of the laptop example that then changes the deadline from 4 months to 6.
