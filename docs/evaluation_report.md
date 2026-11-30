@@ -1,136 +1,143 @@
-# Testing and Evaluation Report – Intelligent Financial Advice Assistant
+# Intelligent Financial Advice Assistant — System Evaluation Report
 
-## 1. Objective
-Evaluate the accuracy of financial calculations, input validation, financial recommendations and knowledge-driven reasoning. This report addresses proposal feedback requesting ownership of test case design, validation criteria, acceptance testing and evaluation metrics.
+**Group DTP | AINL3001 Knowledge-Driven AI | TU Dublin**  
+**Evaluation date:** 29 November 2026  
+**Basis:** Uploaded main-branch repository ZIP, source inspection and fresh automated test execution.
 
-## 2. Methodology
-The testing approach combines automated Pytest checks with six fictional budget scenarios executed manually on 28 November 2026. Expected values were calculated independently and compared with application output. The automated suite covers CLI behaviour, the inference engine and financial acceptance tests. See `../tests/acceptance_criteria.md`, `../tests/knowledge_base_testing.md` and `../tests/test_knowledge_base.py`.
+## 1. Purpose and scope
 
-## 3. Evaluation metrics
+The assistant helps students assess a single savings goal using monthly income, essential expenses, optional spending, current savings, target and deadline. This evaluation covers the entire group's implementation, including numerical accuracy, input validation, knowledge representation, forward chaining, recommendations, explanations and regression testing.
 
-| Metric | Definition | Observed result |
-|---|---|---|
-| Automated test pass rate | Passed / collected tests | 45 passes reported; 100% if 45 collected with no skips or failures |
-| Manual test pass rate | Successful scenarios / scenarios executed | 9/9 (100%) |
-| Manual rule coverage | Distinct rules observed / existing rules | 13/23 (56.23%) |
-| Multi-rule financial chain coverage | Existing explicit financial chains verified | 1/1 (R2 → R4) |
-| Manual recommendation agreement | Conclusions consistent with expected outcomes | 6/6 recorded; part of KB02 conclusion was truncated in screenshot |
-| Successful test executions | Automated passes + manual passes | 54 (includes overlapping scenarios) |
-| Defects identified and retested | Known defects reported and checked after correction | 1 CLI import defect |
+## 2. Team contributions
 
-### Updated Rule and Reasoning Chain Coverage
+The following responsibilities are documented in the repository README. The ZIP does not contain Git commit history, so individual commit authorship has not been independently audited.
 
-The updated knowledge base contains 23 rules. Manual testing verified 13 of these rules, achieving 56.52% manual rule coverage. Three multi-layer reasoning chains were successfully validated:
+| Member | Contribution |
+|---|---|
+| Titas Utyra | Command-line interface, input validation and integration of the application components. |
+| Oluwadamise Adeniran | Financial calculation module: remaining target, monthly balance and required monthly savings. |
+| Darling Mota | Expanded knowledge base with situation, diagnosis and advice layers plus financial tips. |
+| Nischal Rana | Forward chaining inference engine and explanation traces linking facts to conclusions. |
+| Prosper Umeh | Test design, acceptance criteria, automated and manual evaluation, defect reporting and live demonstration scenarios. |
 
-- S4 → D5 → A8: Early goal achievement.
-- S5, S6 → D1 → A2 → T1: Optional spending reduction.
-- S2, S7 → D4 → A5 → T2: Structural financial deficit.
+## 3. Evaluation of system components
 
-All 45 automated tests passed in 0.31 seconds. Full combined automated and manual rule coverage has not yet been measured.
+| Component | Implementation and evaluation |
+|---|---|
+| `main.py`, `src/cli.py` | Collect six inputs, validate amounts and whole-month deadlines, present results and support repeated assessments. CLI tests cover input handling, warnings and end-to-end execution. |
+| `src/Calculations.py` | Computes remaining target as max(target − savings, 0), monthly savings as income − essential expenses − optional spending, and required monthly savings as remaining target / deadline. These supply numerical facts rather than deciding the advice. |
+| `src/knowledge_base.py` | 23 IF-THEN rules, including seven situation rules, five diagnosis rules, nine advice rules and two tip rules. |
+| `src/inference_engine.py` | Generic forward chaining over a dictionary of facts. Rules are checked in order, fire at most once and cannot overwrite existing facts. The engine records used and added facts and stops at a fixed point. |
+| `src/reasoning.py` | Separates the full firing trace from the dependency chain for each output. Returns one main conclusion and independently explained tips; handles a missing conclusion gracefully. |
 
-## 4. Knowledge representation and reasoning evaluation
-Financial calculations produce three initial facts: `remaining_target`, `monthly_savings` and `needed_per_month`. Knowledge is represented using Rule objects containing a name, description, required premises, a condition and a function that concludes new facts. The engine applies eligible rules in priority order, does not overwrite existing facts and records the facts used and added in each firing.
+## 4. Knowledge representation and reasoning
 
-| Rule | Behaviour | Manual evidence |
-|---|---|---|
-| R0 | Target already covered | KB05 |
-| R1 | Positive surplus meets required savings | KB01, KB04 |
-| R2 | Positive surplus below requirement generates shortfall | KB06 |
-| R3 | Zero or negative surplus produces corrective advice | KB02, KB03 |
-| R4 | Uses shortfall to infer a longer deadline | KB06 |
+The initial state combines six user inputs with three calculated facts. Rule objects specify a name, description, required premises, condition and conclusion function. Situation rules infer symbolic facts, diagnosis rules interpret those facts and advice rules produce recommendations. Tip rules add supporting guidance after a conclusion exists.
 
-### Forward chaining evidence
-KB06 uses income €1,000, essential expenses €600, optional spending €300, current savings €100, target €1,000 and deadline three months. The calculations produce a remaining target of €900, monthly savings of €100 and required monthly savings of €300.
+For example, income of EUR 1,000, essentials of EUR 600, optional spending of EUR 300, savings of EUR 100, a target of EUR 1,000 and a three-month deadline yield a monthly surplus of EUR 100 and required savings of EUR 300. S5 infers a EUR 200 shortfall; D1 establishes that optional spending can cover it; A2 recommends cutting optional spending by EUR 200. S6 and T1 support the separate optional-spending tip. This demonstrates dependency-based reasoning rather than a single calculation followed by a fixed message.
 
-- R2 uses the monthly savings and required savings facts to infer `shortfall = 200`.
-- R4 consumes that newly inferred fact along with monthly savings and remaining target to infer `suggested_months = 9` and produce a conclusion.
-- The observed CLI trace shows R2 followed by R4, matching the expected sequence.
+The inference engine is independent of financial knowledge. The explanation mechanism walks backwards through the recorded dependencies to identify the rules responsible for each output, excluding irrelevant firings from its explanation while retaining them in the full trace.
 
-This demonstrates a real dependency between rules rather than only isolated rule execution. However, the chain is short and its financial conclusions still depend heavily on arithmetic.
+## 5. Automated testing and regression results
 
-## 5. Defect identification and retesting
-An initial automated run exposed a CLI import of the deleted `src.placeholders` module. The issue was reported to the team. A teammate corrected the import, and the subsequent test run passed. This illustrates the value of regression testing after code changes.
+A fresh run of `python -m pytest -q` against the supplied ZIP produced **52 passed in 0.12 seconds**. A second instrumented run also passed all 52 tests in 0.06 seconds. Timings are environment-dependent.
 
-## 6. Critical evaluation and future improvements
-The results support correctness within the tested scope. Boundary cases include an exactly achievable target, zero surplus and a target already covered by savings. The new automated test file also contains checks for rule priority, trace dependencies and deadline rounding.
+| Test file | Passed | Focus |
+|---|---:|---|
+| `tests/test_cli.py` | 24 | Valid and invalid inputs, deadlines, warnings and interface integration |
+| `tests/test_inference_engine.py` | 9 | Rule activation, chaining, fact preservation, termination behaviour and explanation dependencies |
+| `tests/test_knowledge_base.py` | 12 | Financial scenarios, expected rule sequences, diagnoses and recommendations |
+| `tests/test_reasoning.py` | 7 | Output-specific chains, irrelevant-rule exclusion, independent tips, conclusion availability and fallback behaviour |
+| **Total** | **52** | **No failures reported** |
 
-The current knowledge base contains only five rules and one explicit multi-rule financial chain. Rule coverage measures whether rules were exercised, not whether all conditions, interactions or real-world budgets are correct. Optional spending is included in the calculation but the current rules do not specifically recommend how much optional spending to reduce. Constant income and expenses are assumed; unexpected costs, interest and variable income are not modelled. No financial expert validation or representative real-world dataset evaluation has been performed in the documented tests.
+Earlier recorded automated runs passed 33, 41 and 45 tests at different development stages. The current count supersedes those historical counts. One earlier CLI import defect involving a deleted module was reported and corrected; subsequent runs passed.
 
-Future work should introduce rules that identify adjustable spending, determine whether spending reductions can close a shortfall, and recommend alternatives when reductions are insufficient. These are proposed enhancements, not implemented or tested features. Additional acceptance tests should verify each new rule and its interactions, including competing recommendations.
+## 6. Rule firing coverage
 
-## 6.5 Evaluation of the Updated Three-Layer Architecture
+Coverage was measured by wrapping the actual `forward_chain` function during a separate pytest run, collecting rule names from returned traces whenever the real financial RULES list was used. No repository source was modified. Toy inference-engine rules were excluded. All 23 financial rules appeared in the observed traces.
 
-Updated Evaluation Metrics
+| Category | Observed rules | Coverage |
+|---|---|---:|
+| Situation | S1, S2, S3, S4, S5, S6, S7 | 7/7 |
+| Diagnosis | D1, D2, D3, D4, D5 | 5/5 |
+| Advice | A1, A2, A3, A4, A5, A6, A7, A8, A9 | 9/9 |
+| Tips | T1, T2 | 2/2 |
+| **Total** | **23 distinct rules** | **23/23 (100%)** |
 
-Evaluation metric
+This is observed rule firing coverage, not Python statement or branch coverage. It does not mean every rule condition, combination or output has been exhaustively tested.
 
-Result
+## 7. Reasoning chain evaluation
 
-Automated tests executed
+Nine distinct main-conclusion dependency sequences were observed during the instrumented automated suite:
 
-45
+| Scenario | Conclusion chain |
+|---|---|
+| Goal already met | S1 → A1 |
+| Deficit caused by optional spending | S2 → D3 → A4 |
+| Structural deficit | S2, S7 → D4 → A5 |
+| Break-even with optional spending | S3 → A6 |
+| Break-even fallback | S3 → A7 |
+| Goal achievable on time | S4 → A9 |
+| Goal achievable early | S4 → D5 → A8 |
+| Shortfall fixable by optional cuts | S5 → D1 → A2 |
+| Shortfall requiring longer deadline or more income | S5 → D2 → A3 |
 
-Automated tests passed
+These sequences cover all nine advice rules. Some conclusions legitimately do not require a separate diagnosis rule. Tip dependencies are separate from main-conclusion dependencies: T1 requires high optional spending and a conclusion, and T2 requires heavy essential costs and a conclusion. The reasoning tests verify that both tips can appear together with their own explanations. Nine observed chains should not be interpreted as exhaustive coverage of every possible trace.
 
-45
+## 8. Manual testing history
 
-Automated tests failed
+The testing documentation records nine successful manual scenarios across two implementation stages.
 
-0
+| Test | Scenario | Version | Recorded result |
+|---|---|---|---|
+| 1 | Normal budget | Original | Pass |
+| 2 | Overspending | Original | Pass |
+| 3 | Balanced budget | Original | Pass |
+| 4 | Exactly achievable goal | Original | Pass |
+| 5 | Goal already achieved | Original | Pass |
+| 6 | Shortfall and extended deadline, R2 → R4 | Original | Pass |
+| 7 | Early achievement, S4 → D5 → A8 | Expanded | Pass |
+| 8 | Optional spending reduction, S5 → D1 → A2, with S6/T1 tip | Expanded | Pass |
+| 9 | Structural deficit, S2/S7 → D4 → A5, with T2 tip | Expanded | Pass |
 
-Automated test pass rate
+The original six manual scenarios covered the five original rules. The three expanded-version scenarios exercised 13 distinct rules out of 23 (56.52%), based on their recorded traces. These manual results are historical records, not fresh manual executions on the supplied ZIP. The latest automated measurement establishes 23/23 rule firing coverage independently.
 
-100%
+## 9. Final evaluation metrics
 
-Automated execution time
+| Metric | Result |
+|---|---|
+| Latest automated tests | 52/52 passed |
+| Automated pass rate | 100% |
+| Automated failures | 0 |
+| Fresh baseline runtime | 0.12 seconds |
+| Financial rule firing coverage | 23/23 (100%) |
+| Advice rules observed | 9/9 |
+| Distinct main-conclusion chains observed | 9 |
+| Reasoning layers exercised | 3/3 |
+| Original manual tests (historical) | 6/6 |
+| Expanded manual tests (historical) | 3/3 |
+| Expanded manual rule coverage (historical) | 13/23 (56.52%) |
 
-0.31 seconds
+Automated and historical manual results are reported separately because they cover different revisions and overlapping scenarios.
 
-Original manual tests passed
+## 10. Acceptance criteria and lecturer feedback
 
-6/6
+The testing documents define acceptance criteria for numerical accuracy, valid inputs, appropriate recommendations, rule dependencies and trace accuracy. The latest automated results support acceptance of the tested behaviours. The original proposal feedback has been addressed through a larger knowledge base, explicit intermediate facts, deeper reasoning chains, output-specific explanations and expanded testing responsibilities. The evaluation demonstrates that knowledge representation contributes to the solution rather than merely restating numerical results.
 
-Updated manual tests passed
+## 11. Limitations and remaining work
 
-3/3
+- The model assumes stable monthly income and expenses, one savings goal and no interest, inflation or unexpected costs.
+- The 20% optional spending and 70% essential expense thresholds are simplified heuristics, not personalised financial advice.
+- Full rule firing coverage does not establish exhaustive condition, boundary or interaction coverage. Further tests should examine exact threshold equality, zero income, conflicting situations and unusual monetary precision.
+- The README still describes a single `tip` fact in places, whereas the current implementation supports separate `tip_optional` and `tip_essentials` facts. Align documentation with the code.
+- The existing acceptance criteria and manual testing documents retain historical five-rule and 41/45-test references. Label these as historical and update current metrics to avoid contradictions.
+- The uploaded `docs/report.md` is empty; this evaluation report does not replace the required main group report. The presentation folder also contains only a placeholder in this snapshot.
+- Git commit history is not included in the ZIP; team responsibilities are taken from the README rather than inferred from filenames.
 
-Cumulative successful test executions
+## 12. Conclusion
 
-54
+The supplied implementation passed all 52 automated tests. Instrumented execution demonstrated all 23 financial rules firing and nine distinct main-conclusion dependency chains. The expanded knowledge base distinguishes different financial situations, diagnoses their causes and generates explainable recommendations and tips. These results provide strong evidence for the tested scope, while the limitations above remain relevant to final acceptance.
 
-Reasoning layers validated
+## 13. Evidence and AI acknowledgement
 
-3/3
-
-Distinct updated rules observed manually
-
-13
-## Regression Testing
-
-Following changes to the knowledge base, the entire automated test suite was executed again. All 45 tests passed without failures. This provides evidence that the updated implementation continues to satisfy the behaviours covered by the automated tests.
-
-## Reasoning Evaluation
-
-The updated knowledge base separates reasoning into three layers:
-
-Situation rules identify financial circumstances.
-
-Diagnosis rules determine the causes of financial problems.
-
-Advice rules generate appropriate recommendations.
-
-Three additional manual scenarios were conducted to evaluate the interaction between these layers.
-
-The results demonstrated successful reasoning chains for early goal achievement, optional spending reductions and structural financial deficits. The system also generated additional financial tips where appropriate.
-
-## Comparison with the Original Implementation
-
-The original knowledge base contained five rules and relied heavily on financial calculations. The updated implementation introduces intermediate facts and diagnoses before producing recommendations.
-
-This strengthens the knowledge-driven component because recommendations depend on inferred financial circumstances rather than only calculated values.
-
-
-
-## 7. Conclusion
-The six manual scenarios and 41 reported automated passes provide evidence of successful testing of the current assistant. All five existing rules were exercised manually, and the R2 → R4 trace demonstrates forward chaining. The results do not establish that the assistant is bug-free or that its recommendations are suitable for every financial situation. Final acceptance should follow a fresh test run on the submission revision.
-
+Sources: repository `README.md`, `proposal/proposal.md`, `src/` modules, `tests/` modules and testing documentation; fresh pytest runs and trace instrumentation performed during this evaluation. ChatGPT assisted with test analysis, report drafting and documentation. Group members should review this report and retain an accurate acknowledgement of their own AI use.

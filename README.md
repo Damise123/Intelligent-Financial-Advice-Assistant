@@ -613,6 +613,11 @@ Intelligent-Financial-Advice-Assistant/
 ```
 
 `assets/`, `data/` and `presentation/` are for images, data files and presentation materials. The program does not use them.
+## AI Acknowledgements
+
+AI tools supported project planning, code development and debugging, documentation, and presentation preparation. ChatGPT with Figma also assisted with slide design.
+
+The team remains responsible for the final work and its explanation.
 
 ## Team contribution statement
 
